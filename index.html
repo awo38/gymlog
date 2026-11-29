@@ -340,6 +340,21 @@ html[data-vt="pop"]::view-transition-new(root){animation-name:vt-pop-in;z-index:
 .chk.just{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* EMOM */
+.em-face{align-items:center;text-align:center;padding-block:26px;gap:8px}
+.em-round{font-size:15px;color:var(--ink-2);min-height:20px}
+.em-round b{color:var(--ink);font-weight:600}
+.em-time{font-size:clamp(84px,30vw,140px);line-height:.9}
+.em-time.warn{color:var(--red)}
+.em-move{font-size:22px;font-weight:500;min-height:28px;overflow-wrap:anywhere}
+.em-next{font-size:14px;color:var(--ink-2);min-height:18px}
+.em-bar{width:100%;height:8px;border-radius:999px;background:var(--card-2);overflow:hidden}
+.em-bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;transition:transform .25s linear}
+.em-ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stepper{display:flex;align-items:center;gap:6px}
+.em-reps{width:72px;height:40px;border-radius:14px;background:var(--card-2);text-align:center;font-size:17px;font-weight:500;color:var(--ink);flex:none}
+.em-face.flash{animation:fl .6s ease-out}
+@keyframes fl{from{background-color:var(--accent)}to{background-color:var(--card)}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -410,7 +425,8 @@ const I = {
   swap:'<svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
   home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5V20h-5.5v-5h-5v5H4z"/></svg>',
   scale:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.8 10a4.5 4.5 0 0 1 6.4 0M12 12.5l1.6-2.6"/></svg>',
-  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  timer:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 3h4M18.5 6.5L20 5"/></svg>'
 };
 
 /* ---------- State ---------- */
@@ -557,13 +573,92 @@ Object.assign(META, {
   "Russian Twist": "core-rot bw", "Ab-Roller": "core-static bw", "Seitstütz": "core-static bw"
 });
 
+// Erweiterung: Geräte & Bereiche im Trainingslager Ladenburg (DHZ-Geräte, Hammer Strength Plate Loaded, Athletik-Halle, Outdoor-Tower, Intenza Cardio) plus Standard-Übungen
+const like = (n, o) => Object.assign({}, EX.find(e => e.n === n).p, o);
+const HS = "hammer strength plate loaded";
+const SEAT = P.line(11, 14, 13, 34) + P.line(10, 35, 26, 35);
+const PCLEAN = { h: [25, 9], n: [24, 14], p: [22, 28], k: [24, 36], f: [22, 44], k2: [20, 36], f2: [19, 44], e: [30, 19], w: [29, 14] };
+const BIKE = { h: [17, 10], n: [19, 15], p: [16, 28], k: [26, 30], f: [25, 40], e: [27, 20], w: [33, 22] };
+EX.push(
+  // Brust
+  { n: "Iso-Lateral Brustpresse", g: "Brust", t: "c", a: ["hammer brustpresse", "iso lateral chest press", "plate loaded brustpresse", HS], p: like("Brustpresse", { x: SEAT + P.rect(29, 14, 3, 8) + P.plate(34, 18, 3) }) },
+  { n: "Iso-Lateral Schrägbankpresse", g: "Brust", t: "c", a: ["incline press maschine", "schrägbankpresse", "iso lateral incline press", HS], p: { h: [13, 10], n: [15, 15], p: [18, 31], k: [28, 31], f: [30, 44], e: [22, 13], w: [28, 7], x: P.line(9, 10, 15, 34) + P.line(12, 35, 28, 35) + P.rect(28, 2, 3, 8) + P.plate(34, 6, 3) } },
+  { n: "Kabel-Flys von unten", g: "Brust", t: "i", a: ["low to high flys", "cable flys unten", "kabelzug flys unten"], p: like("Cable Crossover", { e: [15, 24], w: [21, 17], e2: [33, 24], w2: [27, 17], x: P.cable(21, 17, 4, 44) + P.cable(27, 17, 44, 44) }) },
+  // Rücken
+  { n: "Iso-Lateral Rudern", g: "Rücken", t: "c", a: ["iso lateral row", "hammer rudern", "rudern plate loaded", HS], p: like("Rudern an der Maschine", { x: P.rect(24, 14, 3, 13) + P.line(10, 35, 24, 35) + P.plate(30, 20, 3) }) },
+  { n: "High Row", g: "Rücken", t: "c", a: ["iso lateral high row", "hammer high row", "rudern von oben", HS], p: like("Latzug", { x: P.rect(8, 13, 4, 7) + P.rect(36, 13, 4, 7) + P.line(16, 33, 32, 33) }) },
+  { n: "Latzug-Maschine", g: "Rücken", t: "c", a: ["front lat pulldown", "iso lateral pulldown", "lat maschine", HS], p: like("Latzug", { x: P.line(9, 17, 39, 17) + P.plate(6, 9, 3) + P.plate(42, 9, 3) + P.line(16, 33, 32, 33) }) },
+  { n: "Rudern am Schlingentrainer", g: "Rücken", t: "c", a: ["trx rudern", "inverted row", "schlingentrainer", "australian pull ups", "ringrudern"], p: { h: [11, 17], n: [15, 20], p: [27, 31], k: [35, 37], f: [42, 43], e: [20, 14], w: [17, 8], x: `<path d="M17 8L13 0" class="px thin"/>` + P.floor() } },
+  { n: "Good Mornings", g: "Rücken", t: "c", a: ["good morning", "guten morgen"], p: like("Rumänisches Kreuzheben", { e: [29, 17], w: [33, 19], x: P.plate(34, 19, 3.5) }) },
+  // Beine
+  { n: "Beinpresse sitzend", g: "Beine", t: "c", a: ["seated leg press", "horizontale beinpresse", "beinpresse horizontal"], p: { h: [10, 15], n: [12, 20], p: [16, 34], k: [25, 25], f: [34, 31], e: [16, 28], w: [19, 34], x: P.line(8, 13, 14, 36) + P.line(12, 37, 30, 37) + P.rect(35, 23, 3, 15) } },
+  { n: "Hip Thrust Maschine", g: "Beine", t: "c", a: ["glute drive", "hip thrust maschine", "hüftheben maschine", HS], p: like("Hip Thrust", { x: P.rect(3, 27, 10, 4) + P.line(6, 31, 6, 44) + P.rect(21, 18, 10, 4) }) },
+  { n: "Walking Lunges", g: "Beine", t: "c", a: ["gehende ausfallschritte", "walking lunge", "ausfallschritte gehend"], p: like("Ausfallschritte", { x: P.dbv(22, 32) + `<path d="M38 22h6M42 20l2 2-2 2" class="px"/>` }) },
+  { n: "Box Jumps", g: "Beine", t: "c", a: ["box jump", "kastensprünge", "sprünge"], p: { h: [22, 6], n: [22, 11], p: [20, 24], k: [28, 26], f: [27, 33], k2: [24, 28], f2: [21, 33], e: [14, 16], w: [10, 10], x: P.rect(24, 34, 18, 10) } },
+  { n: "Nordic Curls", g: "Beine", t: "i", a: ["nordic hamstring curl", "nordics", "nordic curl"], p: { h: [36, 17], n: [32, 21], p: [22, 31], k: [13, 42], f: [3, 42], e: [35, 28], w: [39, 31], x: P.rect(1, 38, 5, 3) + P.floor() } },
+  // Schultern
+  { n: "Iso-Lateral Schulterpresse", g: "Schultern", t: "c", a: ["hammer schulterpresse", "iso lateral shoulder press", HS], p: like("Schulterpresse Maschine", { x: P.rect(13, 1, 4, 7) + P.rect(31, 1, 4, 7) + P.plate(9, 4, 3) + P.plate(39, 4, 3) + P.line(16, 34, 32, 34) }) },
+  { n: "Reverse Butterfly Maschine", g: "Schultern", t: "i", a: ["reverse pec deck", "rear delt maschine", "reverse fly maschine"], p: like("Butterfly", { e: [15, 13], w: [8, 15], e2: [33, 13], w2: [40, 15], x: P.rect(5, 12, 3, 7) + P.rect(40, 12, 3, 7) }) },
+  { n: "Seitheben Maschine", g: "Schultern", t: "i", a: ["lateral raise maschine", "seitheben gerät"], p: like("Seitheben", { x: P.rect(4, 12, 4, 7) + P.rect(40, 12, 4, 7) }) },
+  { n: "Landmine Press", g: "Schultern", t: "c", a: ["landmine drücken", "landmine schulterdrücken", "landmine"], p: { h: [22, 9], n: [22, 14], p: [22, 28], k: [20, 36], f: [19, 44], k2: [25, 36], f2: [26, 44], e: [28, 16], w: [33, 9], x: P.line(33, 9, 6, 44) + P.plate(35, 7, 3) } },
+  // Arme
+  { n: "Bizeps-Maschine", g: "Arme", t: "i", a: ["bizepsmaschine", "biceps machine", "curl maschine"], p: like("Scottcurls", { x: P.line(21, 19, 32, 29) + P.rect(32, 12, 4, 7) }) },
+  { n: "Trizeps-Maschine", g: "Arme", t: "i", a: ["trizepsmaschine", "triceps machine", "dip maschine", "dipmaschine"], p: { h: [24, 10], n: [24, 15], p: [24, 31], k: [19, 34], f: [19, 44], k2: [29, 34], f2: [29, 44], e: [16, 21], w: [18, 30], e2: [32, 21], w2: [30, 30], x: P.rect(15, 29, 5, 4) + P.rect(28, 29, 5, 4) + P.line(16, 34, 32, 34) } },
+  { n: "Trizepsdrücken mit Seil", g: "Arme", t: "i", a: ["rope pushdown", "seil trizeps", "trizeps seil"], p: like("Trizepsdrücken am Kabel") },
+  { n: "Unterarmcurls", g: "Arme", t: "i", a: ["wrist curls", "handgelenkcurls", "unterarm"], p: like("Konzentrationscurls") },
+  // Bauch
+  { n: "Bauchmaschine", g: "Bauch", t: "i", a: ["ab crunch maschine", "crunch maschine", "bauchtrainer", "abdominal"], p: { h: [22, 16], n: [20, 21], p: [15, 33], k: [26, 33], f: [28, 44], e: [25, 19], w: [24, 14], x: SEAT + P.rect(24, 10, 3, 6) } },
+  { n: "Rotationsmaschine", g: "Bauch", t: "i", a: ["torso rotation", "rotation maschine", "rotary torso"], p: like("Brustpresse", { e: [21, 22], w: [27, 19], x: SEAT + P.rect(27, 16, 3, 6) }) },
+  { n: "Pallof Press", g: "Bauch", t: "i", a: ["pallof", "anti rotation", "antirotation"], p: { h: [22, 8], n: [22, 13], p: [22, 28], k: [20, 36], f: [19, 44], k2: [25, 36], f2: [26, 44], e: [28, 19], w: [34, 19], x: P.cable(34, 19, 46, 19) } },
+  { n: "Toes to Bar", g: "Bauch", t: "i", a: ["toes2bar", "t2b", "zehen zur stange"], p: like("Beinheben hängend", { k: [32, 20], f: [28, 7] }) },
+  { n: "Mountain Climbers", g: "Bauch", t: "i", a: ["bergsteiger", "mountain climber"], p: like("Liegestütze", { k: [21, 35], f: [27, 42], k2: [35, 38], f2: [43, 42] }) },
+  // Ganzkörper (Athletik-Halle & Outdoor)
+  { n: "Kettlebell Swings", g: "Ganzkörper", t: "c", a: ["kb swings", "swings", "kettlebell swing"], p: { h: [33, 13], n: [29, 17], p: [17, 27], k: [24, 35], f: [22, 44], e: [36, 23], w: [42, 24], x: `<circle cx="43" cy="27" r="3.2" class="px-f"/>` } },
+  { n: "Turkish Get-up", g: "Ganzkörper", t: "c", a: ["tgu", "get up", "türkisches aufstehen"], p: { h: [15, 25], n: [18, 30], p: [28, 38], k: [34, 30], f: [40, 42], e: [12, 37], w: [8, 42], e2: [20, 22], w2: [22, 14], x: `<circle cx="22" cy="11" r="3" class="px-f"/>` + P.floor() } },
+  { n: "Umsetzen", g: "Ganzkörper", t: "c", a: ["power clean", "clean", "hang clean", "umsetzen langhantel"], p: Object.assign({ x: P.plate(30, 14, 3.5) }, PCLEAN) },
+  { n: "Reißen", g: "Ganzkörper", t: "c", a: ["snatch", "power snatch", "reissen"], p: { h: [27, 14], n: [24, 19], p: [15, 32], k: [32, 34], f: [26, 44], e: [21, 11], w: [19, 3], e2: [29, 11], w2: [31, 3], x: P.line(6, 3, 42, 3) + P.rect(4, 0, 3, 7) + P.rect(41, 0, 3, 7) } },
+  { n: "Umsetzen und Stoßen", g: "Ganzkörper", t: "c", a: ["clean and jerk", "clean & jerk", "jerk", "stoßen", "stossen"], p: { h: [22, 10], n: [22, 15], p: [22, 29], k: [32, 34], f: [35, 44], k2: [14, 38], f2: [8, 44], e: [20, 8], w: [20, 2], x: P.line(6, 2, 38, 2) + P.rect(4, 0, 3, 6) + P.rect(37, 0, 3, 6) } },
+  { n: "Thruster", g: "Ganzkörper", t: "c", a: ["thrusters", "squat press"], p: like("Military Press") },
+  { n: "Wall Balls", g: "Ganzkörper", t: "c", a: ["wallballs", "wall ball shots", "medizinball wurf"], p: like("Goblet Squat", { x: `<circle cx="31" cy="19" r="4" class="px-f"/>` + P.line(44, 0, 44, 44) }) },
+  { n: "Power Bag Umsetzen", g: "Ganzkörper", t: "c", a: ["powerbag", "power bag", "sandsack", "sandbag clean"], p: Object.assign({ x: P.rect(26, 10, 9, 7) }, PCLEAN) },
+  { n: "Farmer's Walk", g: "Ganzkörper", t: "c", a: ["farmers walk", "bauernlauf", "farmer walk", "farmers carry"], p: like("Shrugs") },
+  { n: "Schlitten schieben", g: "Ganzkörper", t: "c", a: ["sled push", "prowler", "zugschlitten schieben", "schlitten"], p: { h: [32, 16], n: [28, 19], p: [17, 27], k: [24, 34], f: [21, 44], k2: [12, 36], f2: [6, 43], e: [34, 24], w: [38, 21], x: P.rect(38, 16, 4, 20) + P.line(34, 40, 47, 40) + P.line(40, 36, 40, 40) } },
+  { n: "Schlitten ziehen", g: "Ganzkörper", t: "c", a: ["sled pull", "schlittenziehen", "zugschlitten"], p: { h: [14, 10], n: [17, 15], p: [23, 28], k: [30, 34], f: [34, 44], k2: [20, 36], f2: [16, 44], e: [24, 20], w: [30, 22], x: `<path d="M30 22L42 37" class="px thin"/>` + P.rect(39, 36, 8, 6) } },
+  { n: "Reifen flippen", g: "Ganzkörper", t: "c", a: ["tire flip", "reifen wenden", "reifen"], p: like("Kreuzheben", { x: P.rect(18, 37, 26, 7) }) },
+  { n: "Burpees", g: "Ganzkörper", t: "c", a: ["burpee"], p: like("Liegestütze") },
+  { n: "Battle Ropes", g: "Ganzkörper", t: "c", a: ["battle rope", "seile schlagen", "ropes"], p: { h: [19, 12], n: [18, 17], p: [15, 30], k: [23, 35], f: [21, 44], k2: [11, 37], f2: [10, 44], e: [24, 23], w: [30, 26], x: `<path d="M30 26q4 7 8 0t8 0" class="px"/>` } },
+  { n: "Seilspringen", g: "Ganzkörper", t: "c", a: ["springseil", "jump rope", "rope skipping", "seilchen"], p: { h: [24, 7], n: [24, 12], p: [24, 27], k: [23, 35], f: [23, 41], k2: [26, 35], f2: [26, 41], e: [18, 20], w: [15, 26], e2: [30, 20], w2: [33, 26], x: `<path d="M15 26Q9 47 24 46Q39 47 33 26" class="px thin"/>` } },
+  // Cardio (Intenza CardioLounge)
+  { n: "Laufband", g: "Cardio", t: "k", a: ["treadmill", "laufen", "joggen"], p: { h: [26, 8], n: [25, 13], p: [23, 27], k: [29, 34], f: [26, 42], k2: [18, 35], f2: [12, 40], e: [30, 19], w: [34, 15], e2: [19, 20], w2: [17, 26], x: P.line(4, 44, 44, 44) + P.line(41, 44, 44, 18) } },
+  { n: "Crosstrainer", g: "Cardio", t: "k", a: ["elliptical", "ellipsentrainer"], p: { h: [22, 7], n: [22, 12], p: [22, 26], k: [26, 34], f: [24, 41], k2: [19, 33], f2: [18, 39], e: [28, 17], w: [32, 11], x: P.line(33, 4, 30, 44) + P.line(12, 42, 38, 42) } },
+  { n: "Fahrradergometer", g: "Cardio", t: "k", a: ["ergometer", "bike", "fahrrad", "spinning", "indoor cycling", "radfahren"], p: Object.assign({ x: P.line(15, 30, 21, 44) + P.line(34, 22, 31, 44) + `<circle cx="26" cy="38" r="5" class="px"/>` }, BIKE) },
+  { n: "Air Bike", g: "Cardio", t: "k", a: ["assault bike", "airbike", "echo bike"], p: Object.assign({ x: P.line(15, 30, 21, 44) + P.line(33, 18, 36, 44) + `<circle cx="38" cy="36" r="7" class="px"/>` }, BIKE) },
+  { n: "Rudergerät", g: "Cardio", t: "k", a: ["rower", "concept2", "rudern ergometer", "ruderergometer"], p: like("Rudern am Kabel", { x: P.line(4, 40, 46, 40) + P.cable(18, 28, 42, 30) + `<circle cx="43" cy="34" r="4" class="px"/>` }) },
+  { n: "Treppensteiger", g: "Cardio", t: "k", a: ["stairmaster", "stepper", "stair climber", "treppe"], p: like("Step-ups", { x: P.rect(26, 34, 15, 10) + P.rect(34, 24, 8, 10) }) },
+  { n: "SkiErg", g: "Cardio", t: "k", a: ["ski erg", "skiergometer", "skiing"], p: { h: [24, 9], n: [24, 14], p: [21, 28], k: [25, 36], f: [23, 44], e: [30, 20], w: [33, 28], x: `<path d="M33 28L36 4" class="px thin"/>` + P.rect(33, 0, 7, 9) } }
+);
+Object.assign(META, {
+  "Iso-Lateral Brustpresse": "press-h machine", "Iso-Lateral Schrägbankpresse": "press-h machine", "Kabel-Flys von unten": "fly cable",
+  "Iso-Lateral Rudern": "row machine", "High Row": "pull-v machine", "Latzug-Maschine": "pull-v machine", "Rudern am Schlingentrainer": "row trx", "Good Mornings": "hinge bb",
+  "Beinpresse sitzend": "squat machine", "Hip Thrust Maschine": "glute machine", "Walking Lunges": "lunge db", "Box Jumps": "jump bw", "Nordic Curls": "knee-flex bw",
+  "Iso-Lateral Schulterpresse": "press-v machine", "Reverse Butterfly Maschine": "rear machine", "Seitheben Maschine": "raise machine", "Landmine Press": "press-v bb",
+  "Bizeps-Maschine": "curl machine", "Trizeps-Maschine": "triceps machine", "Trizepsdrücken mit Seil": "triceps cable", "Unterarmcurls": "forearm db",
+  "Bauchmaschine": "core-flex machine", "Rotationsmaschine": "core-rot machine", "Pallof Press": "core-rot cable", "Toes to Bar": "core-flex bw", "Mountain Climbers": "core-static bw",
+  "Kettlebell Swings": "hinge kb", "Turkish Get-up": "core-static kb", "Umsetzen": "olympic bb", "Reißen": "olympic bb", "Umsetzen und Stoßen": "olympic bb",
+  "Thruster": "thruster bb", "Wall Balls": "thruster ball", "Power Bag Umsetzen": "olympic bag", "Farmer's Walk": "carry db",
+  "Schlitten schieben": "sled sled", "Schlitten ziehen": "sled sled", "Reifen flippen": "hinge tire", "Burpees": "conditioning bw", "Battle Ropes": "conditioning rope", "Seilspringen": "conditioning rope",
+  "Laufband": "cardio cardio", "Crosstrainer": "cardio cardio", "Fahrradergometer": "cardio cardio", "Air Bike": "cardio cardio", "Rudergerät": "cardio cardio", "Treppensteiger": "cardio cardio", "SkiErg": "cardio cardio"
+});
 EX.forEach(x => { const [m, q] = (META[x.n] || "other other").split(" "); x.m = m; x.q = q; });
 const RELATED = { "press-h": ["dip", "fly"], "dip": ["press-h", "triceps"], "fly": ["press-h"], "pull-v": ["row"], "row": ["pull-v", "rear"],
   "hinge": ["glute", "knee-flex"], "glute": ["hinge", "lunge"], "squat": ["lunge", "knee-ext"], "lunge": ["squat", "glute"], "knee-ext": ["squat", "lunge"],
   "knee-flex": ["hinge"], "press-v": ["raise"], "raise": ["press-v"], "rear": ["row", "raise"], "triceps": ["dip"], "core-flex": ["core-static", "core-rot"], "core-static": ["core-flex"],
   "pullover": ["pull-v", "fly"], "shrug": ["upright"], "upright": ["raise", "shrug"], "adduct": ["lunge"], "abduct": ["glute"], "core-rot": ["core-flex", "core-static"] };
 RELATED["pull-v"].push("pullover"); RELATED["glute"].push("abduct"); RELATED["raise"].push("upright");
-const EQUIP = { bb: "Langhantel", db: "Kurzhantel", cable: "Kabelzug", machine: "Maschine", bw: "Körpergewicht" };
+Object.assign(RELATED, { "olympic": ["thruster", "hinge", "squat"], "thruster": ["olympic", "squat", "press-v"], "sled": ["carry", "lunge", "conditioning"], "carry": ["sled", "shrug"],
+  "jump": ["squat", "lunge", "conditioning"], "conditioning": ["jump", "cardio"], "cardio": ["conditioning"], "forearm": ["curl"], "curl": ["forearm"] });
+RELATED["hinge"].push("olympic");
+const EQUIP = { bb: "Langhantel", db: "Kurzhantel", cable: "Kabelzug", machine: "Maschine", bw: "Körpergewicht", kb: "Kettlebell", trx: "Schlingentrainer", sled: "Schlitten", tire: "Reifen", bag: "Power Bag", ball: "Medizinball", rope: "Seil", cardio: "Cardiogerät" };
 function suggestionsFor(name) {
   const base = findEx(name); if (!base) return [];
   const rel = RELATED[base.m] || [];
@@ -576,7 +671,7 @@ function suggestionsFor(name) {
     return { x, score, why: why + " · " + (EQUIP[x.q] || "") };
   }).filter(r => r.score).sort((a, b) => b.score - a.score).slice(0, 6);
 }
-const GROUPS = ["Alle", "Brust", "Rücken", "Beine", "Schultern", "Arme", "Bauch"];
+const GROUPS = ["Alle", "Brust", "Rücken", "Beine", "Schultern", "Arme", "Bauch", "Ganzkörper", "Cardio"];
 EX.sort((a, b) => GROUPS.indexOf(a.g) - GROUPS.indexOf(b.g));
 const exIndex = new Map();
 EX.forEach(x => { exIndex.set(norm(x.n), x); x.a.forEach(a => exIndex.has(norm(a)) || exIndex.set(norm(a), x)); });
@@ -596,7 +691,7 @@ function picto(name, size = "") {
   if (!pictoCache.has(key)) pictoCache.set(key, ex ? pictoSvg(ex.p) : GENERIC);
   return `<span class="picto ${size}">${pictoCache.get(key)}</span>`;
 }
-const defaultsFor = ex => ex && ex.t === "i" ? { sets: 3, reps: 12, rest: 60 } : { sets: 3, reps: 8, rest: 120 };
+const defaultsFor = ex => ex && ex.t === "k" ? { sets: 1, reps: 20, rest: 0 } : ex && ex.t === "i" ? { sets: 3, reps: 12, rest: 60 } : { sets: 3, reps: 8, rest: 120 };
 
 /* ---------- Übungsauswahl ---------- */
 let pickResolve = null, pickGroup = "Alle", pickSwap = null;
@@ -636,7 +731,7 @@ function renderPicker() {
   const byGroup = new Map();
   for (const x of items) { if (!byGroup.has(x.g)) byGroup.set(x.g, []); byGroup.get(x.g).push(x); }
   for (const [g, list] of byGroup) {
-    h += `<div class="pk-label"><span>${g}</span><span>${list.length}</span></div><div class="pk-card">${list.map(x => row(x, (EQUIP[x.q] || "") + " · " + (x.t === "i" ? "Isolation" : "Grundübung"))).join("")}</div>`;
+    h += `<div class="pk-label"><span>${g}</span><span>${list.length}</span></div><div class="pk-card">${list.map(x => row(x, (EQUIP[x.q] || "") + " · " + ({ i: "Isolation", k: "Ausdauer" }[x.t] || "Grundübung"))).join("")}</div>`;
   }
   if (!h) h = `<p class="empty-note" style="text-align:center;padding-top:40px">Keine Übung gefunden. Tipp den Namen ein, um eine eigene anzulegen.</p>`;
   document.getElementById("pk-list").innerHTML = h;
@@ -659,7 +754,7 @@ const dirty = new Set();
 let flushTimer = null, flushing = false;
 
 function saveLocal() {
-  try { localStorage.setItem(LS, JSON.stringify({ plans: S.plans, active: S.active, history: S.history, body: S.body, dirty: [...dirty], timer: S.timer })); } catch (e) {}
+  try { localStorage.setItem(LS, JSON.stringify({ plans: S.plans, active: S.active, history: S.history, body: S.body, dirty: [...dirty], timer: S.timer, emomRun: S.emomRun || null })); } catch (e) {}
 }
 function loadLocal() {
   try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { return null; }
@@ -716,6 +811,7 @@ async function init() {
     S.plans = local.plans || []; S.active = local.active || null; S.history = local.history || []; if (local.body) S.body = Object.assign({ weights: [], goal: 3 }, local.body);
     (local.dirty || []).forEach(k => dirty.add(k));
     S.timer = local.timer || null;
+    S.emomRun = local.emomRun || null;
   }
   else { S.plans = clone(SEED_PLANS); S.body.goal = 2; saveLocal(); }
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
@@ -800,8 +896,9 @@ function bwAt(t) {
   return r;
 }
 const load = (name, w, t) => isBW(name) ? bwAt(t) + (w || 0) : (w || 0);
-const volume = w => (w.entries || []).reduce((a, e) => a + e.sets.reduce((b, s) => b + (s.done ? load(e.name, s.w, w.start) * (s.r || 0) : 0), 0), 0);
-const setsSummary = (sets, name) => { const bw = name && isBW(name); return sets.map(s => (bw ? "+" : "") + kg(s.w || (bw ? 0 : s.w)) + " × " + (s.r ?? "–")).join("  ·  "); };
+const isCardio = name => { const x = findEx(name); return !!x && x.t === "k"; };
+const volume = w => (w.entries || []).reduce((a, e) => isCardio(e.name) ? a : a + e.sets.reduce((b, s) => b + (s.done ? load(e.name, s.w, w.start) * (s.r || 0) : 0), 0), 0);
+const setsSummary = (sets, name) => { if (name && isCardio(name)) return sets.map(s => (s.w ? kg(s.w) + " km · " : "") + (s.r ?? "–") + " min").join("  ·  "); const bw = name && isBW(name); return sets.map(s => (bw ? "+" : "") + kg(s.w || (bw ? 0 : s.w)) + " × " + (s.r ?? "–")).join("  ·  "); };
 
 /* ---------- Statistik ---------- */
 const DAY = 864e5;
@@ -835,6 +932,7 @@ function stats() {
 
   const best = new Map();
   for (const w of [...H].reverse()) for (const e of w.entries) {
+    if (isCardio(e.name)) continue;
     const key = norm(e.name);
     for (const st of e.sets) {
       const v = e1rm({ w: load(e.name, st.w, w.start), r: st.r }); if (!v) continue;
@@ -913,7 +1011,7 @@ const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-mot
 let shownView = null;
 function paint() {
   if (S.view === "workout" && !S.active) S.view = "home";
-  const V = { home: viewHome, plans: viewPlans, edit: viewEdit, workout: viewWorkout, history: viewHistory, body: viewBody };
+  const V = { home: viewHome, plans: viewPlans, edit: viewEdit, workout: viewWorkout, history: viewHistory, body: viewBody, emom: viewEmom };
   app.innerHTML = (V[S.view] || viewHome)();
   renderTabs();
   tick();
@@ -979,6 +1077,7 @@ function viewHome() {
   if (S.active) h += `<button class="pill full" data-act="tab" data-view="workout">${I.play}${esc(S.active.planName)} fortsetzen</button>`;
   else { const np = nextPlan(); h += np ? `<button class="pill full" data-act="start" data-plan="${np.id}">${I.play}${esc(np.name || "Training")} starten</button>` : `<button class="pill full" data-act="new-plan">${I.plus}Ersten Plan erstellen</button>`; }
 
+  h += `<button class="pill soft full" data-act="emom-open">${I.timer}${S.emomRun && !S.emomRun.fin ? "EMOM läuft · öffnen" : "EMOM-Timer"}</button>`;
   const vChange = st.lastVol ? Math.round((st.thisVol - st.lastVol) / st.lastVol * 100) : null;
   const wPts = S.body.weights.slice(-20).map(w => ({ t: w.t, v: w.kg }));
   h += `<div class="tiles">
@@ -1127,7 +1226,7 @@ function viewWorkout() {
         ${last ? `<div class="e-sub">Zuletzt ${fmtDate(last.date)}: <b>${setsSummary(last.sets, e.name)}</b></div>` : ""}
         ${isBW(e.name) ? `<div class="e-sub">${S.body.weights.length ? `Körpergewicht ${kg(bwAt(Date.now()))} kg + Zusatzgewicht` : "Trag dein Körpergewicht ein, damit es mitgerechnet wird"}</div>` : ""}</div>
         <span class="count dots" id="cnt-${e.id}">${e.sets.filter(s => s.done).length}/${e.sets.length}</span></div>
-      <div class="grid-h"><span>#</span><span>${isBW(e.name) ? "+kg" : "kg"}</span><span>Wdh.</span><span></span></div>
+      <div class="grid-h"><span>#</span><span>${isCardio(e.name) ? "km" : isBW(e.name) ? "+kg" : "kg"}</span><span>${isCardio(e.name) ? "Min." : "Wdh."}</span><span></span></div>
       ${e.sets.map((s, si) => `<div class="set${s.done ? " done" : ""}">
         <span class="n">${si + 1}</span>
         <input id="w-${e.id}-${si}" inputmode="decimal" data-bind="set" data-e="${ei}" data-s="${si}" data-f="w" value="${s.w == null ? "" : kg(s.w)}" placeholder="0" aria-label="Gewicht Satz ${si + 1}" autocomplete="off">
@@ -1145,6 +1244,7 @@ function viewWorkout() {
     </section>`;
   });
   h += `<button class="pill full dark" data-act="add-entry">${I.plus}Übung hinzufügen</button>
+    <button class="pill soft full" data-act="emom-open">${I.timer}EMOM-Timer</button>
     <button class="pill soft full" style="color:var(--red)" data-act="discard">Training verwerfen</button>`;
   return h;
 }
@@ -1178,13 +1278,84 @@ function viewHistory() {
   return h;
 }
 
+/* ---------- EMOM-Timer ---------- */
+const ecfg = () => S.body.emom || (S.body.emom = { iv: 60, rounds: 10, moves: [] });
+let emRound = null, emSec = null;
+function emomState() {
+  const r = S.emomRun; if (!r) return null;
+  const el = (r.paused || Date.now()) - r.start, iv = r.iv * 1000, total = iv * r.rounds;
+  if (el < 0) return { prep: Math.ceil(-el / 1000), round: 0, left: r.iv, frac: 1 };
+  if (el >= total) return { done: true, round: r.rounds, left: 0, frac: 0 };
+  const inR = el % iv;
+  return { round: Math.floor(el / iv) + 1, left: Math.ceil((iv - inR) / 1000), frac: 1 - inR / iv };
+}
+const emomRunning = () => { const st = emomState(); return !!st && !st.done && !S.emomRun.paused; };
+const emMove = (r, i) => r.moves.length ? r.moves[i % r.moves.length] : null;
+const emFmt = m => m ? (m.r ? m.r + " × " : "") + m.n : "";
+function emomTick() {
+  const r = S.emomRun, st = emomState();
+  if (!st) return;
+  const sec = st.done ? "done" : st.prep ? "p" + st.prep : st.round + ":" + st.left;
+  if (emRound === null) emSec = sec; // nach dem Neuladen nicht sofort piepen
+  else if (!r.paused && sec !== emSec) {
+    emSec = sec;
+    if (st.done) { tone([[1320, 0, .2], [1320, .25, .2], [1760, .5, .5]]); vib([300, 120, 300]); }
+    else if (st.round !== emRound) {
+      tone([[1320, 0, .45]]); vib(250);
+      const f = document.getElementById("em-face");
+      if (f) { f.classList.remove("flash"); void f.offsetWidth; f.classList.add("flash"); }
+    } else if (st.prep ? st.prep <= 3 : st.left <= 3) tone([[880, 0, .12]]);
+  }
+  emRound = st.round;
+  if (st.done && !r.fin) { r.fin = true; saveLocal(); if (S.view === "emom") { render(); return; } renderTabs(); }
+  const $ = id => document.getElementById(id);
+  if (S.view !== "emom" || !$("em-time")) return;
+  const i = Math.max(0, st.round - 1);
+  $("em-round").innerHTML = st.done ? "Geschafft" : st.prep ? "Gleich geht's los" : `Runde <b>${st.round}</b> von ${r.rounds}`;
+  $("em-time").textContent = st.prep ? String(st.prep) : mmss(st.left);
+  $("em-time").classList.toggle("warn", !st.done && !st.prep && st.left <= 3 && r.iv > 5);
+  $("em-move").textContent = st.done ? `${r.rounds} Runden · ${dur(r.rounds * r.iv * 1000)}` : emFmt(emMove(r, i));
+  $("em-next").textContent = r.paused ? "Pausiert" : !st.done && r.moves.length > 1 && st.round < r.rounds ? "Danach: " + emFmt(emMove(r, st.prep ? 1 : i + 1)) : "";
+  $("em-bar").style.transform = `scaleX(${st.frac})`;
+}
+function viewEmom() {
+  const c = ecfg(), r = S.emomRun;
+  let h = top("EMOM", backBtn(S.emomBack || "home"));
+  h += `<section class="card gauge-card em-face" id="em-face">
+    <div class="em-round" id="em-round">${r ? "" : "Every Minute On the Minute"}</div>
+    <div class="dots em-time" id="em-time">${mmss(c.iv)}</div>
+    <div class="em-move" id="em-move">${r ? "" : `${c.rounds} Runden · ${dur(c.iv * c.rounds * 1000)}`}</div>
+    <div class="em-next" id="em-next">${r ? "" : esc(c.moves.map(m => m.n).join(" → "))}</div>
+    <div class="em-bar"><i id="em-bar"></i></div></section>`;
+  if (r && r.fin) h += `<div class="em-ctrl"><button class="pill soft" data-act="emom-reset">Schließen</button><button class="pill" data-act="emom-start">${I.play}Nochmal</button></div>`;
+  else if (r) h += `<div class="em-ctrl"><button class="pill soft" data-act="emom-reset">Stopp</button><button class="pill" data-act="emom-pause">${r.paused ? I.play + "Weiter" : "Pause"}</button></div>`;
+  else {
+    const ivs = [30, 40, 45, 60, 90, 120, 180], custom = !ivs.includes(c.iv);
+    h += `<button class="pill full" data-act="emom-start">${I.play}EMOM starten</button>
+    <section class="card"><span class="k">Intervall<small>Zu Beginn jeder Runde machst du deine Wiederholungen, die restliche Zeit ist Pause.</small></span>
+      <div class="seg">${ivs.map(v => `<button class="chip" data-act="emom-iv" data-v="${v}" aria-pressed="${c.iv === v}">${v < 60 ? v + " s" : mmss(v)}</button>`).join("")}
+      <button class="chip" data-act="emom-iv-set" aria-pressed="${custom}">${custom ? mmss(c.iv) : "Eigene"}</button></div></section>
+    <section class="card"><div class="row-sb"><span class="k">Runden<small>Gesamt ${dur(c.iv * c.rounds * 1000)}</small></span>
+      <div class="stepper"><button class="mini" data-act="emom-rounds" data-d="-1" aria-label="Eine Runde weniger" ${c.rounds <= 1 ? "disabled" : ""}>${I.minus}</button>
+      <button class="dots" data-act="emom-rounds-set" aria-label="Runden eingeben" style="min-width:64px;font-size:28px">${c.rounds}</button>
+      <button class="mini" data-act="emom-rounds" data-d="1" aria-label="Eine Runde mehr">${I.plus}</button></div></div></section>
+    <section class="card"><span class="k">Übungen<small>${c.moves.length > 1 ? "Wechseln sich jede Runde der Reihe nach ab." : "Optional. Mit mehreren Übungen wechselst du jede Runde."}</small></span>
+      ${c.moves.length ? `<div class="list">${c.moves.map((m, i) => `<div class="li">${picto(m.n, "sm")}<span class="grow t1">${esc(m.n)}</span>
+        <input class="em-reps" inputmode="numeric" data-bind="emom-reps" data-i="${i}" value="${m.r ?? ""}" placeholder="Wdh." aria-label="Wiederholungen ${esc(m.n)}" autocomplete="off">
+        <button class="mini del" data-act="emom-del" data-i="${i}" aria-label="${esc(m.n)} entfernen">${I.trash}</button></div>`).join("")}</div>` : ""}
+      <button class="pill soft sm" data-act="emom-add" style="align-self:flex-start">${I.plus}Übung</button></section>`;
+  }
+  return h;
+}
+
 function renderTabs() {
   const t = document.getElementById("tabs");
   const timerVisible = !document.getElementById("timer").hidden;
-  t.hidden = S.view === "workout" || S.view === "edit" || timerVisible;
+  t.hidden = S.view === "workout" || S.view === "edit" || S.view === "emom" || timerVisible;
   const cur = S.view === "edit" ? "plans" : S.view;
   const tabs = [["home", I.home, "Start"], ["plans", I.list, "Pläne"], ["history", I.hist, "Verlauf"], ["body", I.scale, "Körper"]];
   t.innerHTML = (S.active ? `<button class="live" data-act="tab" data-view="workout" aria-label="Laufendes Training">${I.bolt}</button>` : "")
+    + (S.emomRun && !S.emomRun.fin ? `<button class="live" data-act="emom-open" aria-label="EMOM läuft">${I.timer}</button>` : "")
     + tabs.map(([v, ic, l]) => `<button data-act="tab" data-view="${v}" aria-label="${l}" ${cur === v ? 'aria-current="page"' : ""}>${ic}<span>${l}</span></button>`).join("");
 }
 
@@ -1226,6 +1397,21 @@ function beep() {
     });
   } catch (e) {}
 }
+function tone(seq) {
+  if (!actx) return;
+  try {
+    const t = actx.currentTime;
+    seq.forEach(([f, d, len]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(0.4, t + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + len);
+      o.connect(g).connect(actx.destination); o.start(t + d); o.stop(t + d + len + 0.03);
+    });
+  } catch (e) {}
+}
+const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 function startTimer(sec) {
   if (!sec || sec <= 0) return;
   S.timer = { end: Date.now() + sec * 1000, total: sec * 1000, rang: false };
@@ -1233,6 +1419,7 @@ function startTimer(sec) {
 }
 let overHide = null;
 function tick() {
+  emomTick();
   const el = document.getElementById("timer");
   const clock = document.getElementById("clock");
   if (clock && S.active) clock.textContent = elapsed(Date.now() - S.active.start);
@@ -1263,10 +1450,11 @@ setInterval(tick, 250);
 let wakeLock = null;
 async function keepAwake() {
   try {
-    if (S.view === "workout" && S.active && "wakeLock" in navigator && !wakeLock && document.visibilityState === "visible") {
+    const want = (S.view === "workout" && S.active) || emomRunning();
+    if (want && "wakeLock" in navigator && !wakeLock && document.visibilityState === "visible") {
       wakeLock = await navigator.wakeLock.request("screen");
       wakeLock.addEventListener("release", () => { wakeLock = null; });
-    } else if ((S.view !== "workout" || !S.active) && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } else if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch (e) { wakeLock = null; }
 }
 
@@ -1425,6 +1613,24 @@ const A = {
     a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   },
+  "emom-open"() { primeAudio(); if (S.view !== "emom") S.emomBack = S.view === "edit" ? "plans" : S.view; S.view = "emom"; render(); window.scrollTo(0, 0); },
+  "emom-start"() { primeAudio(); const c = ecfg(); S.emomRun = { start: Date.now() + 5000, iv: c.iv, rounds: c.rounds, moves: clone(c.moves), paused: null }; emRound = 0; emSec = null; saveLocal(); render(); window.scrollTo(0, 0); },
+  "emom-pause"() { const r = S.emomRun; if (!r) return; primeAudio(); if (r.paused) { r.start += Date.now() - r.paused; r.paused = null; } else r.paused = Date.now(); saveLocal(); render(); },
+  "emom-reset"() { S.emomRun = null; emRound = null; saveLocal(); render(); },
+  "emom-iv"(el) { ecfg().iv = +el.dataset.v; persist("body"); render(); },
+  async "emom-iv-set"() {
+    const v = await ask({ title: "Eigenes Intervall", text: "Sekunden pro Runde (10 bis 600)", ok: "Übernehmen", input: "z. B. 75" });
+    const n = parseInt(v, 10); if (!v || isNaN(n) || n < 10 || n > 600) return;
+    ecfg().iv = n; persist("body"); render();
+  },
+  "emom-rounds"(el) { const c = ecfg(); c.rounds = Math.max(1, Math.min(99, c.rounds + Number(el.dataset.d))); persist("body"); render(); },
+  async "emom-rounds-set"() {
+    const v = await ask({ title: "Runden", text: "Wie viele Runden? (1 bis 99)", ok: "Übernehmen", input: "Aktuell " + ecfg().rounds });
+    const n = parseInt(v, 10); if (!v || isNaN(n) || n < 1 || n > 99) return;
+    ecfg().rounds = n; persist("body"); render();
+  },
+  async "emom-add"() { const name = await pickExercise("EMOM-Übung"); if (!name) return; const ex = findEx(name); ecfg().moves.push({ n: ex ? ex.n : name, r: null }); persist("body"); render(); },
+  "emom-del"(el) { ecfg().moves.splice(+el.dataset.i, 1); persist("body"); render(); },
   "timer-skip"() { S.timer = null; clearTimeout(overHide); saveLocal(); tick(); },
   hist(el) { S.openHist = S.openHist === el.dataset.id ? null : el.dataset.id; render(); },
   async "hist-del"(el) {
@@ -1465,6 +1671,9 @@ document.addEventListener("input", e => {
     const s = S.active.entries[+el.dataset.e].sets[+el.dataset.s];
     if (el.dataset.f === "w") s.w = num(el.value); else { const n = parseInt(el.value, 10); s.r = isNaN(n) ? null : n; }
     persist("active");
+  } else if (b === "emom-reps") {
+    const n = parseInt(el.value, 10), m = ecfg().moves[+el.dataset.i];
+    if (m) { m.r = isNaN(n) ? null : n; persist("body"); }
   } else if (b === "note") {
     S.active.entries[+el.dataset.e].note = el.value; persist("active");
   }
